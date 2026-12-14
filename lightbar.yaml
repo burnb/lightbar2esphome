@@ -1,0 +1,65 @@
+esphome:
+  name: lightbar2mqtt
+  friendly_name: Mi Monitor Light Bar
+
+esp32:
+  board: esp32dev
+  toolchain: platformio
+  framework:
+    type: arduino
+
+external_components:
+  - source:
+      type: local
+      path: esphome/components
+
+logger:
+
+api:
+  encryption:
+    key: !secret api_encryption_key
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  use_address: !secret device_ip
+
+lightbar:
+  id: lightbar_radio
+  ce_pin: GPIO4
+  csn_pin: GPIO5
+
+light:
+  - platform: lightbar
+    id: monitor_light
+    output_id: monitor_light_output
+    name: "Light Bar"
+    serial: !secret lightbar_serial
+    lightbar_id: lightbar_radio
+
+text_sensor:
+  - platform: lightbar
+    name: "Remote"
+    serial: !secret remote_serial
+    lightbar_id: lightbar_radio
+    on_action:
+      - logger.log:
+          format: "Remote action: %s"
+          args: ["action.c_str()"]
+
+button:
+  - platform: template
+    name: "Toggle Light Bar State"
+    entity_category: config
+    on_press:
+      - lambda: id(monitor_light_output).toggle_reported_state(id(monitor_light));
+
+  - platform: template
+    name: "Pair Light Bar"
+    entity_category: config
+    on_press:
+      - lambda: id(monitor_light_output).pair();

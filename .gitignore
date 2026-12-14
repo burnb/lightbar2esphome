@@ -1,0 +1,9 @@
+config.h
+.DS_Store
+.vscode
+/.esphome/
+/.build/
+/.venv/
+/secrets.yaml
+__pycache__/
+*.pyc
